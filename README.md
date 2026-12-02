@@ -54,7 +54,7 @@ Compared with Zedless 0.1.0:
 | Processes / threads | 1 / 57 | 1 / 58 |
 | CPU, idle | 0.0 % | **0.0 %** |
 
-Both rows use the same machine, fresh profile and cold page cache. The 0.1.0
+Both columns use the same machine, fresh profile and cold page cache. The 0.1.0
 numbers were recorded before the idle page reclaim existed.
 
 ## Features
