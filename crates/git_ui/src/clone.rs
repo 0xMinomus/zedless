@@ -5,6 +5,31 @@ use ui::{Color, Icon, IconName, IconSize, SharedString};
 use util::ResultExt;
 use workspace::{self, Workspace};
 
+fn normalize_repo_url(input: &str) -> String {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    if trimmed.contains("://") || (trimmed.contains('@') && trimmed.contains(':')) {
+        return trimmed.to_string();
+    }
+    if trimmed.starts_with("github.com/") {
+        return format!("https://{trimmed}");
+    }
+    if !trimmed.starts_with('.')
+        && !trimmed.starts_with('/')
+        && !trimmed.contains(':')
+        && !trimmed.contains(char::is_whitespace)
+    {
+        let without_trailing_slash = trimmed.trim_end_matches('/');
+        let parts: Vec<&str> = without_trailing_slash.split('/').collect();
+        if parts.len() == 2 && !parts[0].is_empty() && !parts[1].is_empty() {
+            return format!("https://github.com/{without_trailing_slash}");
+        }
+    }
+    trimmed.to_string()
+}
+
 pub fn clone_and_open(
     repo_url: SharedString,
     workspace: WeakEntity<Workspace>,
@@ -14,6 +39,12 @@ pub fn clone_and_open(
         dyn Fn(&mut Workspace, &mut Window, &mut Context<Workspace>) + Send + Sync + 'static,
     >,
 ) {
+    let normalized = normalize_repo_url(&repo_url);
+    if normalized.is_empty() {
+        return;
+    }
+    let repo_url: SharedString = normalized.into();
+
     let destination_prompt = cx.prompt_for_paths(gpui::PathPromptOptions {
         files: false,
         directories: true,
@@ -27,6 +58,7 @@ pub fn clone_and_open(
             let mut destination_dir = paths.pop()?;
 
             let repo_name = repo_url
+                .trim_end_matches('/')
                 .split('/')
                 .next_back()
                 .map(|name| name.strip_suffix(".git").unwrap_or(name))
@@ -156,4 +188,34 @@ pub fn clone_and_open(
             Some(())
         })
         .detach();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_repo_url;
+
+    #[test]
+    fn normalizes_github_shorthand_and_urls() {
+        assert_eq!(
+            normalize_repo_url("0xMinomus/zedless"),
+            "https://github.com/0xMinomus/zedless"
+        );
+        assert_eq!(
+            normalize_repo_url("0xMinomus/zedless/"),
+            "https://github.com/0xMinomus/zedless"
+        );
+        assert_eq!(
+            normalize_repo_url("github.com/0xMinomus/zedless"),
+            "https://github.com/0xMinomus/zedless"
+        );
+        assert_eq!(
+            normalize_repo_url("https://github.com/0xMinomus/zedless.git"),
+            "https://github.com/0xMinomus/zedless.git"
+        );
+        assert_eq!(
+            normalize_repo_url("git@github.com:0xMinomus/zedless.git"),
+            "git@github.com:0xMinomus/zedless.git"
+        );
+        assert_eq!(normalize_repo_url("   "), "");
+    }
 }

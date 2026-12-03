@@ -1723,6 +1723,20 @@ impl PickerDelegate for RecentProjectsDelegate {
                             })
                     })
                     .child(
+                        ButtonLike::new("open_github_project")
+                            .child(
+                                h_flex()
+                                    .w_full()
+                                    .gap_1()
+                                    .justify_between()
+                                    .child(Label::new("Open GitHub Project"))
+                                    .child(KeyBinding::for_action(&git::Clone, cx)),
+                            )
+                            .on_click(move |_, window, cx| {
+                                window.dispatch_action(git::Clone.boxed_clone(), cx);
+                            }),
+                    )
+                    .child(
                         ButtonLike::new("open_remote_folder")
                             .child(
                                 h_flex()
@@ -1970,6 +1984,10 @@ impl PickerDelegate for RecentProjectsDelegate {
                                                         );
                                                     }
                                                 },
+                                            )
+                                            .action(
+                                                "Open GitHub Project",
+                                                git::Clone.boxed_clone(),
                                             )
                                             .action(
                                                 "Open Remote Folder",

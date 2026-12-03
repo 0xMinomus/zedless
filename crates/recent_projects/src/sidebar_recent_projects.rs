@@ -408,6 +408,21 @@ impl PickerDelegate for SidebarRecentProjectsDelegate {
                         }))
                 })
                 .child(
+                    ButtonLike::new("open_github_project")
+                        .child(
+                            h_flex()
+                                .w_full()
+                                .gap_1()
+                                .justify_between()
+                                .child(Label::new("Open GitHub Project"))
+                                .child(KeyBinding::for_action(&git::Clone, cx)),
+                        )
+                        .on_click(cx.listener(|_, _, window, cx| {
+                            window.dispatch_action(git::Clone.boxed_clone(), cx);
+                            cx.emit(DismissEvent);
+                        })),
+                )
+                .child(
                     ButtonLike::new("open_remote_folder")
                         .child(
                             h_flex()
