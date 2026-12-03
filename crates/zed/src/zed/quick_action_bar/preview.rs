@@ -1,16 +1,12 @@
-use editor::{Editor, MultiBuffer};
+use editor::Editor;
 use gpui::{AnyElement, Entity, Modifiers};
 use markdown_preview::markdown_preview_view::MarkdownPreviewView;
-use svg_preview::svg_preview_view::SvgPreviewView;
-use tabular_data_preview::TabularDataPreviewPane;
 use ui::{Tooltip, prelude::*, text_for_keystroke};
 
 use super::QuickActionBar;
 
 enum PreviewTarget {
     Markdown(Entity<Editor>),
-    Svg(Entity<MultiBuffer>),
-    TabularData(Entity<Editor>),
 }
 
 impl QuickActionBar {
@@ -25,14 +21,6 @@ impl QuickActionBar {
             && MarkdownPreviewView::is_markdown_file(editor, cx)
         {
             PreviewTarget::Markdown(editor.clone())
-        } else if let Some(buffer) = active_item.act_as::<MultiBuffer>(cx)
-            && SvgPreviewView::is_svg_file(&buffer, cx)
-        {
-            PreviewTarget::Svg(buffer)
-        } else if let Some(editor) = editor
-            && TabularDataPreviewPane::is_tabular_data_file(&editor, cx)
-        {
-            PreviewTarget::TabularData(editor)
         } else {
             return None;
         };
@@ -42,16 +30,6 @@ impl QuickActionBar {
                 "toggle-markdown-preview",
                 "Preview Markdown",
                 &markdown_preview::OpenPreview as &dyn gpui::Action,
-            ),
-            PreviewTarget::Svg(_) => (
-                "toggle-svg-preview",
-                "Preview SVG",
-                &svg_preview::OpenPreview as &dyn gpui::Action,
-            ),
-            PreviewTarget::TabularData(_) => (
-                "toggle-tabular-preview",
-                "Preview Tabular Data",
-                &tabular_data_preview::OpenPreview as &dyn gpui::Action,
             ),
         };
 
@@ -97,30 +75,6 @@ impl QuickActionBar {
                                 } else {
                                     MarkdownPreviewView::open_preview_in_pane(
                                         workspace, editor, pane, window, cx,
-                                    );
-                                }
-                            }
-                            PreviewTarget::Svg(buffer) => {
-                                let buffer = buffer.clone();
-                                if open_to_the_side {
-                                    SvgPreviewView::open_preview_to_the_side_of_pane(
-                                        workspace, buffer, pane, window, cx,
-                                    );
-                                } else {
-                                    SvgPreviewView::open_preview_in_pane(
-                                        workspace, buffer, pane, window, cx,
-                                    );
-                                }
-                            }
-                            PreviewTarget::TabularData(editor) => {
-                                let editor = editor.clone();
-                                if open_to_the_side {
-                                    TabularDataPreviewPane::open_preview_to_the_side_of_pane(
-                                        workspace, editor, pane, window, cx,
-                                    );
-                                } else {
-                                    TabularDataPreviewPane::open_preview_in_pane(
-                                        editor, pane, window, cx,
                                     );
                                 }
                             }

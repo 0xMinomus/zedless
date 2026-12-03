@@ -1,7 +1,275 @@
+#[cfg(feature = "wasm")]
 mod capability_granter;
 pub mod extension_settings;
 pub mod headless_host;
+#[cfg(feature = "wasm")]
 pub mod wasm_host;
+
+#[cfg(not(feature = "wasm"))]
+pub mod wasm_host {
+    use crate::ExtensionManifest;
+    use anyhow::{Result, anyhow};
+    use async_trait::async_trait;
+    use dap::{DebugRequest, StartDebuggingRequestArgumentsRequest};
+    use extension::{
+        CodeLabel, Command, Completion, ContextServerConfiguration, DebugAdapterBinary,
+        DebugTaskDefinition, ExtensionHostProxy, KeyValueStoreDelegate, ProjectDelegate,
+        SlashCommand, SlashCommandArgumentCompletion, SlashCommandOutput, Symbol, WorktreeDelegate,
+    };
+    use fs::Fs;
+    use gpui::{App, AsyncApp, EntityId};
+    use http_client::HttpClient;
+    use language::LanguageName;
+    use lsp::LanguageServerName;
+    use node_runtime::NodeRuntime;
+    use semver::Version;
+    use std::{
+        ops::RangeInclusive,
+        path::{Path, PathBuf},
+        sync::Arc,
+    };
+    use task::{DebugScenario, SpawnInTerminal, TaskTemplate, ZedDebugConfig};
+
+    pub mod wit {
+        use release_channel::ReleaseChannel;
+        use semver::Version;
+        use std::ops::RangeInclusive;
+
+        pub fn is_supported_wasm_api_version(
+            _release_channel: ReleaseChannel,
+            _version: Version,
+        ) -> bool {
+            false
+        }
+
+        pub fn wasm_api_version_range(_release_channel: ReleaseChannel) -> RangeInclusive<Version> {
+            Version::new(0, 0, 0)..=Version::new(0, 0, 0)
+        }
+    }
+
+    pub struct WasmHost {
+        pub work_dir: PathBuf,
+    }
+
+    impl WasmHost {
+        pub fn new(
+            _fs: Arc<dyn Fs>,
+            _http_client: Arc<dyn HttpClient>,
+            _node_runtime: NodeRuntime,
+            _proxy: Arc<ExtensionHostProxy>,
+            work_dir: PathBuf,
+            _cx: &mut App,
+        ) -> Arc<Self> {
+            Arc::new(Self { work_dir })
+        }
+    }
+
+    #[derive(Clone, Debug)]
+    pub struct WasmExtension {
+        pub manifest: Arc<ExtensionManifest>,
+        pub work_dir: Arc<Path>,
+        #[allow(unused)]
+        pub zed_api_version: Version,
+    }
+
+    impl WasmExtension {
+        pub async fn load(
+            _extension_dir: &Path,
+            manifest: &Arc<ExtensionManifest>,
+            _wasm_host: Arc<WasmHost>,
+            _cx: &AsyncApp,
+        ) -> Result<Self> {
+            Err(anyhow!(
+                "WASM extensions are disabled in Zedless v2 ({})",
+                manifest.id
+            ))
+        }
+    }
+
+    fn disabled_err<T>() -> Result<T> {
+        Err(anyhow!("WASM extensions are disabled in Zedless v2"))
+    }
+
+    #[async_trait]
+    impl extension::Extension for WasmExtension {
+        fn manifest(&self) -> Arc<ExtensionManifest> {
+            self.manifest.clone()
+        }
+
+        fn work_dir(&self) -> Arc<Path> {
+            self.work_dir.clone()
+        }
+
+        async fn language_server_command(
+            &self,
+            _language_server_id: LanguageServerName,
+            _language_name: LanguageName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Command> {
+            disabled_err()
+        }
+
+        async fn language_server_initialization_options(
+            &self,
+            _language_server_id: LanguageServerName,
+            _language_name: LanguageName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn language_server_workspace_configuration(
+            &self,
+            _language_server_id: LanguageServerName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn language_server_initialization_options_schema(
+            &self,
+            _language_server_id: LanguageServerName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn language_server_workspace_configuration_schema(
+            &self,
+            _language_server_id: LanguageServerName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn language_server_additional_initialization_options(
+            &self,
+            _language_server_id: LanguageServerName,
+            _target_language_server_id: LanguageServerName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn language_server_additional_workspace_configuration(
+            &self,
+            _language_server_id: LanguageServerName,
+            _target_language_server_id: LanguageServerName,
+            _worktree: Arc<dyn WorktreeDelegate>,
+            _language_server_status_source: EntityId,
+        ) -> Result<Option<String>> {
+            disabled_err()
+        }
+
+        async fn labels_for_completions(
+            &self,
+            _language_server_id: LanguageServerName,
+            _completions: Vec<Completion>,
+        ) -> Result<Vec<Option<CodeLabel>>> {
+            disabled_err()
+        }
+
+        async fn labels_for_symbols(
+            &self,
+            _language_server_id: LanguageServerName,
+            _symbols: Vec<Symbol>,
+        ) -> Result<Vec<Option<CodeLabel>>> {
+            disabled_err()
+        }
+
+        async fn complete_slash_command_argument(
+            &self,
+            _command: SlashCommand,
+            _arguments: Vec<String>,
+        ) -> Result<Vec<SlashCommandArgumentCompletion>> {
+            disabled_err()
+        }
+
+        async fn run_slash_command(
+            &self,
+            _command: SlashCommand,
+            _arguments: Vec<String>,
+            _worktree: Option<Arc<dyn WorktreeDelegate>>,
+        ) -> Result<SlashCommandOutput> {
+            disabled_err()
+        }
+
+        async fn context_server_command(
+            &self,
+            _context_server_id: Arc<str>,
+            _project: Arc<dyn ProjectDelegate>,
+        ) -> Result<Command> {
+            disabled_err()
+        }
+
+        async fn context_server_configuration(
+            &self,
+            _context_server_id: Arc<str>,
+            _project: Arc<dyn ProjectDelegate>,
+        ) -> Result<Option<ContextServerConfiguration>> {
+            disabled_err()
+        }
+
+        async fn suggest_docs_packages(&self, _provider: Arc<str>) -> Result<Vec<String>> {
+            disabled_err()
+        }
+
+        async fn index_docs(
+            &self,
+            _provider: Arc<str>,
+            _package_name: Arc<str>,
+            _kv_store: Arc<dyn KeyValueStoreDelegate>,
+        ) -> Result<()> {
+            disabled_err()
+        }
+
+        async fn get_dap_binary(
+            &self,
+            _dap_name: Arc<str>,
+            _config: DebugTaskDefinition,
+            _user_installed_path: Option<PathBuf>,
+            _worktree: Arc<dyn WorktreeDelegate>,
+        ) -> Result<DebugAdapterBinary> {
+            disabled_err()
+        }
+
+        async fn dap_request_kind(
+            &self,
+            _dap_name: Arc<str>,
+            _config: serde_json::Value,
+        ) -> Result<StartDebuggingRequestArgumentsRequest> {
+            disabled_err()
+        }
+
+        async fn dap_config_to_scenario(&self, _config: ZedDebugConfig) -> Result<DebugScenario> {
+            disabled_err()
+        }
+
+        async fn dap_locator_create_scenario(
+            &self,
+            _locator_name: String,
+            _build_config_template: TaskTemplate,
+            _resolved_label: String,
+            _debug_adapter_name: String,
+        ) -> Result<Option<DebugScenario>> {
+            disabled_err()
+        }
+
+        async fn run_dap_locator(
+            &self,
+            _locator_name: String,
+            _config: SpawnInTerminal,
+        ) -> Result<DebugRequest> {
+            disabled_err()
+        }
+    }
+}
 
 #[cfg(test)]
 mod extension_store_test;

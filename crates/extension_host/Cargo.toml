@@ -13,6 +13,8 @@ path = "src/extension_host.rs"
 doctest = false
 
 [features]
+default = []
+wasm = ["dep:wasmparser", "dep:wasmtime", "dep:wasmtime-wasi"]
 test-support = []
 
 [dependencies]
@@ -51,9 +53,9 @@ toml = { workspace = true, features = ["display"] }
 tracing.workspace = true
 url.workspace = true
 util.workspace = true
-wasmparser.workspace = true
-wasmtime-wasi.workspace = true
-wasmtime.workspace = true
+wasmparser = { workspace = true, optional = true }
+wasmtime-wasi = { workspace = true, optional = true }
+wasmtime = { workspace = true, optional = true }
 ztracing.workspace = true
 
 [dev-dependencies]
