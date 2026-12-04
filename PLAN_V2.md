@@ -29,3 +29,8 @@ Build an ultra-lightweight local IDE tailored for vibe coding with AI CLI tools 
   - `extension_host`: make `wasmtime` / `wasmtime-wasi` / `wasmparser` optional (`wasm` feature, off by default) and stub `wasm_host`
   - `language`: disable `tree-sitter/wasm` feature and `WasmStore` so `wasmtime` / `cranelift` are completely unlinked
   - `gpui_linux`: cap background worker threads (`clamp(MIN_THREADS, 4)`)
+- **v2.1 (Zero-Feature-Cut Polish):**
+  - Remove remaining `tree-sitter/wasm` features (`migrator`, `edit_prediction_context`, `languages`, `multi_buffer`, `language_tools`) so `wasmtime` & `cranelift` are 100% gone from dependency tree
+  - Disconnect leaked `audio`, `codestral`, `cpal` from `settings_ui` and `edit_prediction` (`copilot`) from `language_tools`
+  - Apply `-C force-unwind-tables=no` across all Linux crates via `.cargo/bundle-config.toml`
+  - Add `libc::malloc_trim(0)` on idle trim (`crates/zed/src/main.rs`) and `MALLOC_ARENA_MAX=2` in launcher (keep Rayon thread count uncapped)

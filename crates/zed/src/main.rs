@@ -1628,6 +1628,10 @@ fn trim_own_clean_pages() {
     if active {
         flush(start, end, &perms, &path, dirty, rss);
     }
+    #[cfg(target_env = "gnu")]
+    unsafe {
+        libc::malloc_trim(0);
+    }
 }
 
 fn stdout_is_a_pty() -> bool {

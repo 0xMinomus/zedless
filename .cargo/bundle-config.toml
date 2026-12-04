@@ -27,7 +27,7 @@ text = { opt-level = 3 }
 zed = { codegen-units = 1 }
 
 [target.'cfg(target_os = "linux")']
-rustflags = ["-C", "link-args=-Wl,--disable-new-dtags,-rpath,$ORIGIN/../lib"]
+rustflags = ["-C", "link-args=-Wl,--disable-new-dtags,-rpath,$ORIGIN/../lib", "-C", "force-unwind-tables=no"]
 
 [target.'cfg(all(target_os = "linux", target_env = "musl"))']
 rustflags = ["-C", "target-feature=+crt-static"]
