@@ -4,6 +4,27 @@ All notable changes to Zedless are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] — 2026-12-04
+
+Vibe-coding focused local release: smaller binary, lower idle & project-open memory, fewer background threads, and quick GitHub project cloning.
+
+### Added
+
+- **Open GitHub Project** entry directly under **Open Local Folders** in recent projects popovers, sidebar, and context menu.
+- GitHub shorthand support (`owner/repo` and `github.com/owner/repo`) in the clone modal, automatically opening the cloned repository.
+
+### Changed
+
+- Linux GPUI background worker threads capped (`clamp(2, 4)`), dropping idle threads from 61 to **37**.
+- Added `malloc_trim(0)` to Linux idle reclaim and `MALLOC_ARENA_MAX=2` in the launcher script, lowering idle PSS to **43.3 MB** and project-open PSS to **50.6 MB**.
+- Enabled `-C force-unwind-tables=no` globally across Linux crates and switched binary stripping to `--strip-all` (**96.3 MB** binary vs 111 MB in 1.0.0).
+
+### Removed
+
+- Debugger stack (`debugger_ui`, `debugger_tools`, `dap_adapters`, `debug_adapter_extension`), Jupyter REPL (`repl`), `audio`, `dev_container`, `extensions_ui`, `journal`, `tabular_data_preview`, and `svg_preview`.
+- Remaining internal/dead crates (`component_preview`, `inspector_ui`, `miniprofiler_ui`, `input_latency_ui`, `auto_update`, `auto_update_ui`, `crashes`, `hang_telemetry`, `language_onboarding`) and leaked transitive `codestral`, `edit_prediction`, `copilot`, and `audio` links.
+- WASM extension & grammar runtime (`wasmtime`, `wasmtime-wasi`, `tree-sitter/wasm`); `wasm_host` is stubbed.
+
 ## [1.0.0] — 2026-11-03
 
 First stable release.

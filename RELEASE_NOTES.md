@@ -1,7 +1,6 @@
-## Zedless 1.0.0
+## Zedless 2.0.0
 
-First stable release. No account, no agent panel, no extension store, no
-telemetry — now with Zedless branding everywhere and a lower memory floor.
+Vibe-coding focused local release. No account, no agent panel, no extension store, no telemetry — now smaller (`96.3 MB`), lighter on RAM (`43.3 MB` idle PSS, `50.6 MB` project open), and with **Open GitHub Project**.
 
 ### Downloads
 
@@ -19,8 +18,7 @@ cd zedless-linux-x86_64
 ./install.sh
 ```
 
-Installs to `~/.local` (binary in `~/.local/lib/zedless`, launcher `zedless`,
-desktop entry and icon). Uninstall instructions are in the README.
+Installs to `~/.local` (binary in `~/.local/lib/zedless`, launcher `zedless` with `MALLOC_ARENA_MAX=2`, desktop entry and icon). Uninstall instructions are in the README.
 
 ### Windows
 
@@ -30,23 +28,14 @@ running.
 
 ### Highlights
 
-- Transparent Zedless logo in the welcome screen; Zedless icons on Linux and
-  Windows and Zedless product strings in the Windows executable.
-- Fresh installs open the welcome page instead of a throwaway untitled buffer.
-- Size-oriented release build: fat LTO, `panic = "abort"`, single codegen unit,
-  opt-level=z outside the hot-path allowlist. Editor, terminal, LSP,
-  tree-sitter, git, debugger and project search are unchanged.
-- Removed the remaining collaboration call stack (LiveKit/WebRTC) from the
-  app binary.
-- Linux desktop entries no longer request startup notification and duplicate
-  activation-token requests were fixed, so the launcher no longer shows a long
-  loading cursor.
-- Measured RAM, CPU and startup numbers are in the README benchmark table.
+- **Open GitHub Project** under **Open Local Folders** with `owner/repo` shorthand and automatic workspace open.
+- Vibe-coding trim: removed debugger (DAP), Jupyter REPL, audio, dev containers, extensions UI, dead AI/dev crates, and the `wasmtime` / `tree-sitter/wasm` runtime while keeping editor core, terminal, LSP, tree-sitter, git/diff, Remote SSH, markdown preview, and image viewer.
+- Lower resource floor on Linux: **43.3 MB** idle PSS (**50.6 MB** project open), **37** threads (down from 61), and **96.3 MB** binary (down from 111 MB) via `malloc_trim(0)`, `MALLOC_ARENA_MAX=2`, global `-C force-unwind-tables=no`, and `--strip-all`.
 
 ### Known limitations
 
-- `client`, `channel` and `extension_host` are still linked to the editor core;
-  removing them requires API rework.
+- `client` and `channel` remain linked to the editor core; removing them requires API rework.
+- WASM extensions and custom `.wasm` grammars are disabled in 2.0.0.
 - Windows builds are unsigned.
 - macOS is not built.
 

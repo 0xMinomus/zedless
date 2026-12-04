@@ -17,6 +17,7 @@ install -m644 "$here/zedless.png" "$icondir/zedless.png"
 
 cat > "$bindir/zedless" <<EOF
 #!/usr/bin/env bash
+export MALLOC_ARENA_MAX="\${MALLOC_ARENA_MAX:-2}"
 exec "$libdir/zedless" "\$@"
 EOF
 chmod 755 "$bindir/zedless"

@@ -26,36 +26,32 @@ supported by Zed Industries. See [NOTICE](NOTICE) and [Trademark](#trademark).
 
 ## Status
 
-- **1.0.0** — first stable release.
+- **2.0.0** — vibe-coding focused local release (lighter binary, lower idle & project RAM, Open GitHub Project).
 - Linux x86_64: tested, released as a tarball.
 - Windows x86_64: stable, tested by the maintainer; shipped as a portable zip.
   The build is unsigned, so SmartScreen will warn on first launch.
 - macOS: not built; the fork is not tested there.
 
-## What changed in 1.0.0
+## What changed in 2.0.0
 
-Compared with Zedless 0.1.0:
+Compared with Zedless 1.0.0:
 
-| Area | 0.1.0 | 1.0.0 |
+| Area | 1.0.0 | 2.0.0 |
 |---|---|---|
-| Branding | Zed logo in the UI, Zed app icons | Transparent Zedless logo everywhere, Zedless icons and Windows metadata |
-| First launch | empty `untitled` buffer | welcome page, window titled "Zedless" |
-| Collaboration runtime | `call`/LiveKit/WebRTC and the title-bar call UI still linked | removed from the binary |
-| Startup | authenticated with the collaboration service | fully local: no cloud connection, no font prewarm |
-| Loading cursor | `StartupNotify=true` and duplicate activation tokens | fixed: no lingering launch cursor |
-| Release build | opt-level=z, thin LTO, safe ICF | fat LTO, `panic=abort`, single codegen unit, gc-sections |
-| Idle memory | no page reclaim | clean code pages returned to the OS after ~5 s idle (Linux) |
+| GitHub workflow | Clone via URL modal only | **Open GitHub Project** right under Open Local Folders (`owner/repo` shorthand supported) |
+| Runtime trim | Debugger, REPL, audio, dev containers, WASM runtime still linked | Removed debugger (DAP), Jupyter REPL, audio, dev containers, extensions UI, dead AI/dev crates & WASM runtime |
+| Unwind & strip | `force-unwind-tables=no` not global, `--strip-unneeded` | Global `-C force-unwind-tables=no`, `--strip-all` |
+| Memory & threads | 61 threads, no `malloc_trim` | Capped Linux GPUI background threads (37 threads), `malloc_trim(0)` on idle, `MALLOC_ARENA_MAX=2` |
 
-| Metric | 0.1.0 | 1.0.0 |
+| Metric | 1.0.0 | 2.0.0 |
 |---|---:|---:|
-| **RAM, idle** | 136 MB | **52 MB** |
-| **RAM, project open** | 157 MB | **65 MB** |
-| Binary | 186.6 MB | **116 MB** |
-| Processes / threads | 1 / 57 | 1 / 58 |
-| CPU, idle | 0.0 % | **0.0 %** |
+| **RAM, idle (PSS)** | 54.7 MB | **43.3 MB** |
+| **RAM, project open (PSS)** | 67.8 MB | **50.6 MB** |
+| **Binary** | 111 MB | **96.3 MB** |
+| **Processes / threads** | 1 / 61 | **1 / 37** |
+| **CPU, idle** | 0.0 % | **0.0 %** |
 
-Both columns use the same machine, fresh profile and cold page cache. The 0.1.0
-numbers were recorded before the idle page reclaim existed.
+Both columns use the same machine, fresh isolated profile and the local build protocol.
 
 ## Features
 
@@ -63,23 +59,23 @@ numbers were recorded before the idle page reclaim existed.
 |---|---|
 | Editor core: rope buffer, multi-cursor, vim mode | Agent panel, ACP tools, sidebar threads |
 | Tree-sitter syntax + LSP (Rust, TS/JS, Python, Go, C/C++, JSON, CSS, YAML, …) | AI providers, copilot, inline assist, edit prediction |
-| Project panel, search, outline, git panel, debugger, terminal | Collaboration panel, calls, channel UI |
-| Settings UI, keymaps, themes (built-in) | Extension store and extension auto-install |
+| Project panel, search, outline, git panel, terminal, Remote SSH | Collaboration panel, calls, channel UI |
+| Open GitHub Project (`owner/repo` or URL), markdown preview, image viewer | Extension store, extensions UI & WASM runtime |
+| Settings UI, keymaps, themes (built-in) | Debugger (DAP), Jupyter REPL, audio, dev containers |
 | Local-first: no login, no cloud connection on startup | Crash reporter, telemetry upload, upstream updater |
 
 ## Memory and CPU benchmark
 
-One machine (Fedora 44, Intel RAPTORLAKE-S, Mesa 26.2.4), fresh profile, cold
-page cache, same protocol for both editors:
+One machine (Fedora 44, Intel RAPTORLAKE-S, Mesa 26.2.4), fresh profile, same protocol for Zedless:
 
-| Metric | Zed 1.26.2 | Zedless 1.0.0 |
+| Metric | Zed 1.26.2 | Zedless 2.0.0 |
 |---|---:|---:|
-| **RAM, idle** | 245 MB | **52 MB** |
-| **RAM, project open** | 257 MB | **65 MB** |
+| **RAM, idle** | 245 MB | **43 MB** |
+| **RAM, project open** | 257 MB | **51 MB** |
 | CPU, idle (mean over 15 s) | 0.0 % | **0.0 %** |
 | Time to first frame (cold cache) | 0.69 s | **0.69 s** |
-| Processes / threads | 2 / 91 | **1 / 58** |
-| Binary | 230 MB | **116 MB** |
+| Processes / threads | 2 / 91 | **1 / 37** |
+| Binary | 230 MB | **96 MB** |
 
 How it was measured: RSS and PSS come from `/proc/<pid>/smaps_rollup`, summed
 over the process tree. Each run starts from a fresh profile with the page cache
